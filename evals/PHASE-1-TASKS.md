@@ -109,3 +109,11 @@ Task IDs (`P1-01`) are stable. Use them to hand off between chat, Claude Code, a
 - One pinned config for the whole phase.
 - Time-box Week 1. Thirty tasks is enough.
 - Keep the build log current: add a short entry after each task group and after anything surprising or wrong.
+
+---
+
+## Backlog (outside Phase 1)
+
+Ideas parked here so Claude Code and Cowork can see them. Not part of the eval work and not scoped yet.
+
+- [ ] **B-01** Make ReflectAI a mobile app. Write a PRD first; the approach is not chosen (wrapped web app, installable web app, or native).
