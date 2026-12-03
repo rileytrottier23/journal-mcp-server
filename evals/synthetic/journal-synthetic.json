@@ -1,0 +1,206 @@
+{
+  "_comment": "SYNTHETIC journal. Every entry is made up. No real journal data. Hand-written for the PR #64 search_entries traces; the entries are longer than evals/fixtures/journal-seed.json so excerpts can truncate.",
+  "as_of": "2026-09-30",
+  "entries": [
+    {
+      "date": "2026-08-01",
+      "happiness_score": 7,
+      "content": "Saturday. Slept in, then a slow brunch with Dana at the corner cafe. Pancakes and too much coffee. Afterwards we wandered the farmers market and bought way too many peaches. Nothing productive happened and that was the whole point."
+    },
+    {
+      "date": "2026-08-02",
+      "happiness_score": 6,
+      "content": "Meal prepped for the week and cleaned the bathroom. Quiet Sunday."
+    },
+    {
+      "date": "2026-08-03",
+      "happiness_score": 4,
+      "content": "Monday. The planning meeting ran long and I left with three new tasks nobody owns. Work feels like it is mostly meetings about work lately."
+    },
+    {
+      "date": "2026-08-04",
+      "happiness_score": 5,
+      "content": "Went to the gym after work for the first time in two weeks. Legs felt like concrete. Did a light workout and left early, but at least I went."
+    },
+    {
+      "date": "2026-08-05",
+      "happiness_score": 7,
+      "content": "Ran 5k along the river before breakfast. Slow pace but the morning light was beautiful and my head felt clear for the first time this week."
+    },
+    {
+      "date": "2026-08-07",
+      "happiness_score": 3,
+      "content": "Awful day. Missed the train, spilled coffee on my laptop bag, and got a terse email from the client about the delayed report. I was on edge until about 9pm. Dana made pasta and we watched something dumb, which helped a little, but I still went to bed feeling flat."
+    },
+    {
+      "date": "2026-08-08",
+      "happiness_score": 8,
+      "content": "Yoga class with Dana's friend Mira. I can barely touch my toes but the instructor was kind about it. Afterwards we got ice cream like teenagers."
+    },
+    {
+      "date": "2026-08-10",
+      "happiness_score": 6,
+      "content": "Sunday errands. Dropped off the dry cleaning, returned the library books, bought a new lamp for the desk. Started a new novel."
+    },
+    {
+      "date": "2026-08-11",
+      "happiness_score": 5,
+      "content": "Back to the grind. Spent most of the day on the quarterly slides. Work was fine, nothing special."
+    },
+    {
+      "date": "2026-08-12",
+      "happiness_score": 4,
+      "content": "Lease renewal letter came today. Rent is going up 6 percent. I'm honestly not sure whether to stay or look for something else. Need to think about this properly rather than reacting."
+    },
+    {
+      "date": "2026-08-13",
+      "happiness_score": 5,
+      "content": "Still chewing on the lease. Made a list: pros of staying are the light, the neighbours and the commute. Cons are the price and the noisy radiator. Dana thinks we should stay one more year and push back on the increase."
+    },
+    {
+      "date": "2026-08-14",
+      "happiness_score": 7,
+      "content": "Swam laps at the community pool for 30 minutes. Lungs burned in a good way. Treated myself to a sandwich on the way home."
+    },
+    {
+      "date": "2026-08-16",
+      "happiness_score": 9,
+      "content": "Hiked to the lookout with Dana and her brother. Five hours round trip, blisters on both heels, and the view was completely worth it. We ate lunch on a flat rock and watched a hawk circle. One of those days I want to remember."
+    },
+    {
+      "date": "2026-08-17",
+      "happiness_score": 6,
+      "content": "Recovering from the hike. Slow day. Did laundry and caught up on email."
+    },
+    {
+      "date": "2026-08-25",
+      "happiness_score": 5,
+      "content": "Back at it after a week of not writing. Work has been relentless: three deadlines in four days. I'm tired in a way that sleep doesn't fix."
+    },
+    {
+      "date": "2026-08-26",
+      "happiness_score": 4,
+      "content": "Deadline day. Stressed all morning, shipped at 4pm, and then felt strangely empty. Skipped the gym again."
+    },
+    {
+      "date": "2026-08-27",
+      "happiness_score": 6,
+      "content": "Ran 4k, short and easy. Called my mum for a long chat. She is thinking of visiting in October."
+    },
+    {
+      "date": "2026-08-29",
+      "happiness_score": 8,
+      "content": "Saturday market with Dana, then cycled home the long way along the canal. Bought a tiny cactus for the windowsill, named it Gerald."
+    },
+    {
+      "date": "2026-08-30",
+      "happiness_score": 7,
+      "content": "Meal prep, a long walk, and an evening reading in the park. Simple and good."
+    },
+    {
+      "date": "2026-09-01",
+      "happiness_score": 5,
+      "content": "New month. Set three goals: run twice a week, finish the novel, and decide about the lease by the 15th. Feeling motivated but also a little daunted."
+    },
+    {
+      "date": "2026-09-02",
+      "happiness_score": 6,
+      "content": "Work was calmer today. Cleared my inbox, which felt great. Went for a run at lunch, the heat was still brutal."
+    },
+    {
+      "date": "2026-09-03",
+      "happiness_score": 4,
+      "content": "Slept badly and it showed. Snapped at a colleague in stand-up and apologized afterwards. Need to be more careful when I am this tired."
+    },
+    {
+      "date": "2026-09-05",
+      "happiness_score": 8,
+      "content": "Dana's birthday brunch with her family. Everyone was in a good mood and the cake was ridiculous. I gave a toast that only slightly embarrassed me."
+    },
+    {
+      "date": "2026-09-06",
+      "happiness_score": 7,
+      "content": "Lazy Sunday. Long walk, a nap, and the novel. Almost finished."
+    },
+    {
+      "date": "2026-09-07",
+      "happiness_score": 3,
+      "content": "Rough Monday. The release slipped again and leadership wants a plan by Wednesday. I am overwhelmed and a bit angry. Went to the gym to burn it off but could not focus on the workout at all. Too many things running around in my head."
+    },
+    {
+      "date": "2026-09-08",
+      "happiness_score": 5,
+      "content": "Wrote the plan. It's honest and probably not what they want to hear. Going to send it tomorrow."
+    },
+    {
+      "date": "2026-09-09",
+      "happiness_score": 6,
+      "content": "Sent the plan. Surprisingly positive reaction. Work eased up a bit and I slept better."
+    },
+    {
+      "date": "2026-09-14",
+      "happiness_score": 7,
+      "content": "Signed the lease renewal after Dana negotiated the increase down to 3 percent. I'm relieved it's decided. We celebrated with takeout on the floor of the living room."
+    },
+    {
+      "date": "2026-09-15",
+      "happiness_score": 7,
+      "content": "Ran 6k, my longest in months. Felt strong. Lunch with an old friend, Jonah, who is moving abroad next year."
+    },
+    {
+      "date": "2026-09-17",
+      "happiness_score": 8,
+      "content": "Morning swim and then a surprisingly productive day. Finished the novel (ending was a bit disappointing). Started planning a short trip for October."
+    },
+    {
+      "date": "2026-09-18",
+      "happiness_score": 6,
+      "content": "Stand-up ran long and the afternoon disappeared into a debugging rabbit hole. Work is okay but I keep feeling stretched."
+    },
+    {
+      "date": "2026-09-20",
+      "happiness_score": 9,
+      "content": "Cycled 40 km with the group. Legs are burning but spirits are high. Pizza afterwards. A good, simple, sunny day with friends."
+    },
+    {
+      "date": "2026-09-21",
+      "happiness_score": 7,
+      "content": "Sunday reset. Cleaned the flat, planned the week, and went for an easy run."
+    },
+    {
+      "date": "2026-09-22",
+      "happiness_score": 4,
+      "content": "Monday dread. Back-to-back reviews, an angry email about the report numbers, and a stomach that would not settle. I think I'm running on fumes."
+    },
+    {
+      "date": "2026-09-23",
+      "happiness_score": 5,
+      "content": "Slightly better. Walked to work and avoided most meetings. Made soup."
+    },
+    {
+      "date": "2026-09-25",
+      "happiness_score": 6,
+      "content": "Gym session, then dinner with Dana and Mira. Mira is thinking of changing careers, we talked about it for hours."
+    },
+    {
+      "date": "2026-09-26",
+      "happiness_score": 8,
+      "content": "Saturday hike near the lake. Warm, quiet, almost no one around. Picnic and a nap in the grass."
+    },
+    {
+      "date": "2026-09-27",
+      "happiness_score": 7,
+      "content": "Slow Sunday. Read, cooked a big pot of chili, called mum."
+    },
+    {
+      "date": "2026-09-28",
+      "happiness_score": 5,
+      "content": "Monday again. A long day of planning and a short temper. Work is piling up but I tried to keep perspective."
+    },
+    {
+      "date": "2026-09-29",
+      "happiness_score": 7,
+      "content": "Went for a run before work, it was cold and clear. Tidy desk, clear head. Quick dinner with Dana and an early night."
+    }
+  ]
+}

@@ -49,3 +49,26 @@ npx tsx evals/run.ts --hard --runs 3 --threads --out evals/traces-threads
 ```
 
 Each trace records `latency_ms` per model call, `model_latency_ms_total`, and `thread_replays`. Threads expire 5 minutes after last use. If one is gone (404 `thread_not_found`), the runner replays the full conversation in a new thread and counts it. Compare `model_latency_ms_total` against the baseline traces and log the result in the build log.
+
+## Synthetic traces for the live connector (error discovery)
+
+The 50 traces in `evals/traces/` were run against this repo's own `src/mcp.ts`. They do **not** cover the live connector's newer `search_entries` (ReflectAI PR #64: excerpts, several comma-separated keywords, optional date range, average mood of the matches), and the live connector is read-only by default (no `create_entry`). These 20 traces cover that gap.
+
+| Path | What it is |
+|---|---|
+| `evals/synthetic/journal-synthetic.json` | 40 made-up entries, 2026-08-01 to 2026-09-29, with gaps. Longer than the main seed so excerpts truncate. |
+| `evals/synthetic/reflect-read-tools.ts` | The four read tools copied from ReflectAI `server/mcp.ts` at PR #64 head `5bbfef9`, over an in-memory array. Re-copy if ReflectAI changes. |
+| `evals/synthetic/scenarios.ts` | The 20 scenarios: prompt, tool calls, reply, and the feature/scenario/data tuple each one covers. |
+| `evals/synthetic/build-traces.ts` | Runs every call through a real MCP client and writes `traces.jsonl`. Deterministic, no network or key. |
+| `evals/review/` | The review app: `server.py` (stdlib, local only) and `index.html`. |
+
+**What is real and what is not.** Tool results are real output of the PR #64 tool code. The user prompts, tool calls and final replies are **authored stand-ins**, not model output (no API key was available). Each trace says so in `provenance`, and the review page shows it as a banner. Judge the tools as ground truth and the agent as a placeholder. To get real agent behaviour, point `run.ts` at the PR #64 tools and re-run these prompts.
+
+```bash
+npx tsx evals/synthetic/build-traces.ts   # rebuild traces.jsonl (optional)
+python3 evals/review/server.py            # then open http://127.0.0.1:8765
+```
+
+**Review.** Free-text notes only, no categories yet. Select any text in a trace to attach a note to it (it appears in the right margin), write an overall note under each trace, and mark it reviewed (`R`). Arrow keys move between traces; the Progress tab lists every note. Notes save on every change to `evals/review/error_discovery_data/annotations.json`, with a backup in the browser. Rendered as plain text, so assistant markdown shows as raw `**bold**`; this keeps selection offsets exact.
+
+Not built yet: the map view, agent-suggested annotations and failure-mode taxonomy from the `error-discovery` skill. With 20 traces there is nothing to cluster. Add them when you want the agent-assisted loop.

@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace review</title>
+<style>
+  :root {
+    --bg: #fafaf9; --panel: #ffffff; --text: #1c1917; --muted: #78716c; --line: #e7e5e4;
+    --user: #2563eb; --asst: #16a34a; --tool: #d97706; --result: #7c3aed; --err: #dc2626;
+    --hl: #fde68a; --hl-active: #fcd34d; --pending: #bfdbfe; --note-bg: #fffbeb;
+    --warn-bg: #fef3c7; --warn-text: #78350f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1917; --panel: #292524; --text: #f5f5f4; --muted: #a8a29e; --line: #44403c;
+      --user: #60a5fa; --asst: #4ade80; --tool: #fbbf24; --result: #a78bfa; --err: #f87171;
+      --hl: #713f12; --hl-active: #a16207; --pending: #1e3a8a; --note-bg: #292524;
+      --warn-bg: #422006; --warn-text: #fde68a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+  header.top { position: sticky; top: 0; z-index: 10; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header.top h1 { font-size: 15px; margin: 0 8px 0 0; }
+  button, select { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.on { background: var(--asst); color: #fff; border-color: var(--asst); }
+  .spacer { flex: 1; }
+  .muted { color: var(--muted); font-size: 13px; }
+  #saved { font-size: 13px; color: var(--muted); }
+  #saved.fail { color: var(--err); font-weight: 600; }
+  .layout { display: flex; gap: 24px; max-width: 1080px; margin: 24px auto; padding: 0 16px; align-items: flex-start; }
+  #article { flex: 1; max-width: 720px; min-width: 0; }
+  #margin { position: relative; width: 260px; flex-shrink: 0; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+  .badge { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .banner { background: var(--warn-bg); color: var(--warn-text); padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+  details.sys { margin-bottom: 20px; opacity: .75; font-size: 13px; }
+  .turn { border-left: 4px solid var(--line); padding: 6px 12px; margin: 0 0 20px; background: var(--panel); border-radius: 0 8px 8px 0; }
+  .turn.user { border-color: var(--user); } .turn.assistant { border-color: var(--asst); }
+  .group { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 20px; background: var(--panel); overflow: hidden; }
+  .group .turn { margin: 0; border-radius: 0; }
+  .group .turn + .turn { margin-top: 4px; }
+  .turn.tool_call { border-color: var(--tool); } .turn.tool_result { border-color: var(--result); }
+  .turn.err { border-color: var(--err); }
+  .role { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 2px; }
+  .user .role { color: var(--user); } .assistant .role { color: var(--asst); } .tool_call .role { color: var(--tool); }
+  .tool_result .role { color: var(--result); } .err .role { color: var(--err); }
+  .fn { font-weight: 700; font-family: ui-monospace, monospace; }
+  .sel { white-space: pre-wrap; word-break: break-word; margin: 0; }
+  pre.sel, code.sel { font: 13px/1.45 ui-monospace, SFMono-Regular, monospace; }
+  code.sel { display: block; }
+  details.res > summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+  mark.hl { background: var(--hl); color: inherit; border-radius: 2px; cursor: pointer; }
+  mark.hl.active { background: var(--hl-active); outline: 2px solid var(--tool); }
+  mark.pending { background: var(--pending); color: inherit; border-radius: 2px; }
+  .note { position: absolute; left: 0; right: 0; background: var(--note-bg); border: 1px solid var(--line); border-left: 3px solid var(--tool);
+    border-radius: 6px; padding: 6px 8px; font-size: 13px; }
+  .note.active { outline: 2px solid var(--tool); }
+  .note .q { color: var(--muted); font-style: italic; font-size: 12px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .note .n { margin-top: 2px; white-space: pre-wrap; }
+  .note .acts { display: none; gap: 6px; margin-top: 4px; }
+  .note:hover .acts, .note.editing .acts { display: flex; }
+  .note .acts button { font-size: 12px; padding: 0 6px; }
+  .note textarea { width: 100%; font: inherit; }
+  #pop { position: fixed; z-index: 20; display: none; background: var(--panel); border: 1px solid var(--muted); border-radius: 8px; padding: 8px; box-shadow: 0 4px 16px #0003; width: 280px; }
+  #pop input { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--text); }
+  #pop .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .tracenote { margin-top: 8px; }
+  .tracenote textarea { width: 100%; min-height: 84px; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); }
+  .tracenote .row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+  #progress { max-width: 820px; margin: 24px auto; padding: 0 16px; display: none; }
+  #progress .row { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+  #progress .row h3 { margin: 0; font-size: 14px; cursor: pointer; }
+  #progress .row li { margin: 4px 0; font-size: 13px; cursor: pointer; }
+  .tick { color: var(--asst); font-weight: 700; }
+  @media (max-width: 900px) { .layout { flex-direction: column; } #margin { width: 100%; position: static; } .note { position: static; margin-bottom: 8px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Trace review</h1>
+  <button id="viewContent" class="on">Trace</button>
+  <button id="viewProgress">Progress</button>
+  <span class="spacer"></span>
+  <button id="prev" title="Previous (←)">←</button>
+  <select id="jump" title="Jump to trace"></select>
+  <button id="next" title="Next (→)">→</button>
+  <span id="count" class="muted"></span>
+  <span id="saved" class="muted"></span>
+</header>
+
+<div class="layout" id="contentView">
+  <main id="article"></main>
+  <aside id="margin" aria-label="Your notes"></aside>
+</div>
+<div id="progress"></div>
+<div id="pop"><input id="popInput" placeholder="What is wrong or surprising here?" autocomplete="off"><div class="hint">Enter to save · Esc to cancel</div></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const state = { samples: [], data: { annotations: [], reviewed: [] }, i: 0, pending: null, view: "trace", editing: null };
+let saveTimer = null;
+
+// ── persistence ────────────────────────────────────────────────────────────
+function backup() { try { localStorage.setItem("trace-review-backup", JSON.stringify(state.data)); } catch (e) {} }
+function setSaved(msg, fail) { const el = $("#saved"); el.textContent = msg; el.className = fail ? "fail" : "muted"; }
+function save() {
+  backup(); setSaved("Saving…");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      const r = await fetch("/api/annotations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.data) });
+      if (!r.ok) throw new Error(r.status);
+      setSaved("Saved ✓");
+    } catch (e) { setSaved("NOT SAVED: server unreachable (backup kept in this browser)", true); }
+  }, 150);
+}
+
+// ── data helpers ───────────────────────────────────────────────────────────
+const cur = () => state.samples[state.i];
+const annsFor = (id) => state.data.annotations.filter((a) => a.trace_id === id && a.kind === "span");
+const traceNote = (id) => state.data.annotations.find((a) => a.trace_id === id && a.kind === "trace");
+const isReviewed = (id) => state.data.reviewed.includes(id);
+function fieldText(sample, turn, field) {
+  const t = sample.turns[turn];
+  return field === "args" ? JSON.stringify(t.arguments) : t.text;
+}
+
+// Wrap annotated ranges in <mark>; everything is escaped, so trace text can never inject HTML.
+function highlighted(text, ranges) {
+  const rs = ranges.slice().sort((a, b) => a.start - b.start);
+  let out = "", pos = 0;
+  for (const r of rs) {
+    if (r.start < pos || r.end > text.length) continue; // skip overlaps; the note still shows in the margin
+    out += esc(text.slice(pos, r.start));
+    out += `<mark class="${r.pending ? "pending" : "hl"}" ${r.id ? `data-ann="${r.id}"` : ""}>${esc(text.slice(r.start, r.end))}</mark>`;
+    pos = r.end;
+  }
+  return out + esc(text.slice(pos));
+}
+
+// ── rendering ──────────────────────────────────────────────────────────────
+function selEl(tag, sample, turn, field) {
+  const text = fieldText(sample, turn, field);
+  const ranges = annsFor(sample.id).filter((a) => a.turn === turn && a.field === field).map((a) => ({ ...a }));
+  const p = state.pending;
+  if (p && p.turn === turn && p.field === field) ranges.push({ start: p.start, end: p.end, pending: true });
+  return `<${tag} class="sel" data-turn="${turn}" data-field="${field}">${highlighted(text, ranges)}</${tag}>`;
+}
+function hasAnn(sample, turn) { return annsFor(sample.id).some((a) => a.turn === turn) || (state.pending && state.pending.turn === turn); }
+
+function renderTrace() {
+  const s = cur(); if (!s) return;
+  const turns = s.turns; let html = "";
+  html += `<h2 style="margin:0">${esc(s.id)} <span class="muted">· as of ${esc(s.as_of)}</span></h2>`;
+  html += `<div class="badges">${Object.entries(s.tuple).map(([k, v]) => `<span class="badge">${esc(k)}: ${esc(v)}</span>`).join("")}</div>`;
+  html += `<div class="banner"><b>How to read this trace.</b> Agent turns (the green and amber blocks: what the assistant says and which tool it calls) are <b>authored stand-ins</b>, not model output. Tool results (purple) are the <b>real output</b> of the PR&nbsp;#64 tool code over a synthetic journal. Judge the tools as ground truth; judge the agent as a placeholder.</div>`;
+  html += `<details class="sys"><summary>System prompt (same on every trace)</summary><p>${esc(s.system)}</p></details>`;
+  for (let t = 0; t < turns.length; t++) {
+    const x = turns[t];
+    if (x.role === "user") html += `<div class="turn user"><div class="role">User</div>${selEl("div", s, t, "text")}</div>`;
+    else if (x.role === "assistant") html += `<div class="turn assistant"><div class="role">Assistant${x.final ? " · final reply" : ""}</div>${selEl("div", s, t, "text")}</div>`;
+    else if (x.role === "tool_call") {
+      const r = turns[t + 1];
+      html += `<div class="group"><div class="turn tool_call"><div class="role">Tool call</div><span class="fn">${esc(x.name)}</span>${selEl("code", s, t, "args")}</div>`;
+      if (r && r.role === "tool_result") {
+        const lines = r.text.split("\n").length, open = lines <= 14 || hasAnn(s, t + 1);
+        html += `<div class="turn tool_result ${r.is_error ? "err" : ""}"><div class="role">${r.is_error ? "Tool error" : "Tool result"}</div>` +
+          `<details class="res" ${open ? "open" : ""}><summary>${esc(r.text.split("\n")[0].slice(0, 90))} · ${lines} lines</summary>${selEl("pre", s, t + 1, "text")}</details></div>`;
+        t++;
+      }
+      html += `</div>`;
+    }
+  }
+  const tn = traceNote(s.id);
+  html += `<div class="tracenote"><div class="role" style="color:var(--muted)">Overall note for this trace</div>` +
+    `<textarea id="tnote" placeholder="What went wrong, or what looked fine? Write what you notice, in your own words. No categories yet.">${esc(tn ? tn.note : "")}</textarea>` +
+    `<div class="row"><button id="revBtn" class="${isReviewed(s.id) ? "on" : ""}">${isReviewed(s.id) ? "Reviewed ✓" : "Mark reviewed (R)"}</button><span class="muted">Select any text above to attach a note to it.</span></div></div>`;
+  $("#article").innerHTML = html;
+  $("#tnote").addEventListener("input", (e) => setTraceNote(s.id, e.target.value));
+  $("#revBtn").addEventListener("click", () => toggleReviewed(s.id));
+  $("#article").querySelectorAll("details").forEach((d) => d.addEventListener("toggle", layoutMargin));
+  renderMargin(); renderHeader();
+}
+
+function renderHeader() {
+  const done = state.samples.filter((s) => isReviewed(s.id)).length;
+  $("#count").textContent = `${state.i + 1} of ${state.samples.length} · ${done} reviewed · ${state.data.annotations.length} notes`;
+  const j = $("#jump");
+  j.innerHTML = state.samples.map((s, k) => `<option value="${k}" ${k === state.i ? "selected" : ""}>${isReviewed(s.id) ? "✓ " : ""}${esc(s.id)} · ${esc(s.tuple.feature)}</option>`).join("");
+}
+
+function renderMargin() {
+  const s = cur(), m = $("#margin"); m.innerHTML = "";
+  annsFor(s.id).forEach((a) => {
+    const d = document.createElement("div");
+    d.className = "note" + (state.editing === a.id ? " editing" : ""); d.dataset.ann = a.id;
+    d.innerHTML = `<div class="q">“${esc(a.quote)}”</div>` +
+      (state.editing === a.id ? `<textarea rows="2">${esc(a.note)}</textarea><div class="acts"><button data-act="ok">Save</button><button data-act="cancel">Cancel</button></div>`
+        : `<div class="n">${esc(a.note)}</div><div class="acts"><button data-act="edit">Edit</button><button data-act="del">Delete</button></div>`);
+    m.appendChild(d);
+  });
+  layoutMargin();
+}
+
+// Align each note with its highlight; stack with a minimum gap. getBoundingClientRect difference only (no scrollTop).
+function layoutMargin() {
+  const m = $("#margin"); if (getComputedStyle(m).position !== "relative") return;
+  const mTop = m.getBoundingClientRect().top; let floor = 0;
+  const notes = [...m.querySelectorAll(".note")].map((n) => {
+    const mark = $(`#article mark[data-ann="${n.dataset.ann}"]`);
+    const a = state.data.annotations.find((x) => x.id === n.dataset.ann);
+    const el = mark || $(`#article .sel[data-turn="${a.turn}"][data-field="${a.field}"]`);
+    return { n, top: el ? el.getBoundingClientRect().top - mTop : 0 };
+  }).sort((a, b) => a.top - b.top);
+  for (const { n, top } of notes) { const y = Math.max(top, floor); n.style.top = y + "px"; floor = y + n.offsetHeight + 8; }
+  m.style.minHeight = floor + "px";
+}
+
+function renderProgress() {
+  const p = $("#progress");
+  p.innerHTML = `<h2>Progress</h2><p class="muted">${state.samples.filter((s) => isReviewed(s.id)).length} of ${state.samples.length} traces reviewed · ${state.data.annotations.length} notes. Click a trace or a note to jump to it.</p>` +
+    state.samples.map((s, k) => {
+      const notes = state.data.annotations.filter((a) => a.trace_id === s.id);
+      return `<div class="row"><h3 data-k="${k}">${isReviewed(s.id) ? '<span class="tick">✓</span> ' : ""}${esc(s.id)} · ${esc(s.tuple.feature)} <span class="muted">(${notes.length} notes)</span></h3>` +
+        (notes.length ? `<ul>${notes.map((a) => `<li data-k="${k}">${a.kind === "trace" ? "<b>Overall:</b> " : `“${esc(a.quote)}” → `}${esc(a.note)}</li>`).join("")}</ul>` : "") + `</div>`;
+    }).join("");
+  p.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", () => { go(+el.dataset.k); setView("trace"); }));
+}
+
+// ── actions ────────────────────────────────────────────────────────────────
+function setView(v) {
+  state.view = v;
+  $("#contentView").style.display = v === "trace" ? "flex" : "none";
+  $("#progress").style.display = v === "progress" ? "block" : "none";
+  $("#viewContent").classList.toggle("on", v === "trace"); $("#viewProgress").classList.toggle("on", v === "progress");
+  if (v === "progress") renderProgress(); else renderTrace();
+}
+function go(k) { if (k < 0 || k >= state.samples.length) return; cancelPending(true); state.i = k; state.editing = null; renderTrace(); window.scrollTo(0, 0); try { localStorage.setItem("trace-review-pos", k); } catch (e) {} }
+function toggleReviewed(id) {
+  const r = state.data.reviewed; const k = r.indexOf(id); if (k >= 0) r.splice(k, 1); else r.push(id);
+  save(); renderTrace();
+}
+function setTraceNote(id, text) {
+  let a = traceNote(id);
+  if (!text.trim()) { if (a) state.data.annotations.splice(state.data.annotations.indexOf(a), 1); }
+  else if (a) { a.note = text; a.updated_at = new Date().toISOString(); }
+  else state.data.annotations.push({ id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), trace_id: id, kind: "trace", note: text, created_at: new Date().toISOString() });
+  save(); renderHeader();
+}
+function cancelPending(silent) { state.pending = null; $("#pop").style.display = "none"; if (!silent) renderTrace(); }
+function commitPending() {
+  const p = state.pending, note = $("#popInput").value.trim(); if (!p || !note) return cancelPending();
+  state.data.annotations.push({ id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), trace_id: cur().id, kind: "span",
+    turn: p.turn, field: p.field, start: p.start, end: p.end, quote: p.quote, note, created_at: new Date().toISOString() });
+  state.pending = null; $("#pop").style.display = "none"; save(); renderTrace();
+}
+
+// Select text -> temporary highlight BEFORE focusing the input (focus clears the native selection).
+$("#article").addEventListener("mouseup", () => {
+  const sel = getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  const a = (range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement).closest(".sel");
+  const b = (range.endContainer.nodeType === 1 ? range.endContainer : range.endContainer.parentElement).closest(".sel");
+  if (!a || a !== b) return;
+  const pre = document.createRange(); pre.selectNodeContents(a); pre.setEnd(range.startContainer, range.startOffset);
+  let start = pre.toString().length, end = start + range.toString().length;
+  const text = fieldText(cur(), +a.dataset.turn, a.dataset.field);
+  while (start < end && /\s/.test(text[start])) start++;
+  while (end > start && /\s/.test(text[end - 1])) end--;
+  if (end <= start) return;
+  state.pending = { turn: +a.dataset.turn, field: a.dataset.field, start, end, quote: text.slice(start, end) };
+  sel.removeAllRanges(); renderTrace();
+  const mark = $("#article mark.pending"), r = mark.getBoundingClientRect(), pop = $("#pop");
+  pop.style.display = "block"; pop.style.left = Math.min(r.left, innerWidth - 300) + "px"; pop.style.top = Math.min(r.bottom + 6, innerHeight - 90) + "px";
+  $("#popInput").value = ""; $("#popInput").focus();
+});
+$("#popInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); commitPending(); } else if (e.key === "Escape") cancelPending(); });
+document.addEventListener("mousedown", (e) => { if (state.pending && !e.target.closest("#pop")) cancelPending(); });
+
+// Margin note actions + hover linking
+$("#margin").addEventListener("click", (e) => {
+  const btn = e.target.closest("button"); if (!btn) return;
+  const id = btn.closest(".note").dataset.ann, a = state.data.annotations.find((x) => x.id === id);
+  if (btn.dataset.act === "del") { state.data.annotations.splice(state.data.annotations.indexOf(a), 1); save(); renderTrace(); }
+  else if (btn.dataset.act === "edit") { state.editing = id; renderMargin(); btn.closest(".note"); $(`#margin .note[data-ann="${id}"] textarea`).focus(); }
+  else if (btn.dataset.act === "cancel") { state.editing = null; renderMargin(); }
+  else if (btn.dataset.act === "ok") { a.note = $(`#margin .note[data-ann="${id}"] textarea`).value.trim() || a.note; a.updated_at = new Date().toISOString(); state.editing = null; save(); renderTrace(); }
+});
+function link(ev, on) {
+  const el = ev.target.closest("mark.hl, .note"); if (!el || !el.dataset.ann) return;
+  document.querySelectorAll(`[data-ann="${el.dataset.ann}"]`).forEach((x) => x.classList.toggle("active", on));
+}
+document.addEventListener("mouseover", (e) => link(e, true)); document.addEventListener("mouseout", (e) => link(e, false));
+window.addEventListener("resize", layoutMargin);
+
+// Navigation and shortcuts
+$("#prev").onclick = () => go(state.i - 1); $("#next").onclick = () => go(state.i + 1);
+$("#jump").onchange = (e) => go(+e.target.value);
+$("#viewContent").onclick = () => setView("trace"); $("#viewProgress").onclick = () => setView("progress");
+document.addEventListener("keydown", (e) => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && typing && document.activeElement.id === "tnote") { e.preventDefault(); go(state.i + 1); return; }
+  if (typing || state.view !== "trace") return;
+  if (e.key === "ArrowRight") go(state.i + 1); else if (e.key === "ArrowLeft") go(state.i - 1);
+  else if (e.key.toLowerCase() === "r" && !e.metaKey && !e.ctrlKey) toggleReviewed(cur().id);
+});
+
+// ── boot ───────────────────────────────────────────────────────────────────
+(async function () {
+  try {
+    state.samples = await (await fetch("/api/samples")).json();
+    state.data = await (await fetch("/api/annotations")).json();
+    try { // restore from the browser backup if the server file is empty but the backup is not
+      const b = JSON.parse(localStorage.getItem("trace-review-backup") || "null");
+      if (b && !state.data.annotations.length && !state.data.reviewed.length && (b.annotations.length || b.reviewed.length)) { state.data = b; save(); }
+      const pos = +localStorage.getItem("trace-review-pos"); if (pos >= 0 && pos < state.samples.length) state.i = pos;
+    } catch (e) {}
+    setView("trace");
+  } catch (e) { $("#article").textContent = "Could not load traces. Is server.py running?"; }
+})();
+</script>
+</body>
+</html>
