@@ -17,6 +17,15 @@ Read `SPEC.md` first (what this is and what must stay true), then `README.md` (a
 - **No stray files:** don't create new markdown files without asking. Each fact lives in one file; update that file instead of starting another.
 - **Say your assumptions:** before coding, state what you are assuming. If the request could mean two things, name both and ask instead of picking one quietly.
 - **Surgical changes:** touch only the lines the task needs. Don't reformat or refactor nearby code. Mention unrelated dead code instead of deleting it, but remove anything your own change left unused.
+- **One task, one session:** start a fresh session for each new task, or when a session gets long and slow, working from `PROGRESS.md` instead of a long chat history.
+- **Fresh-eyes review:** before calling a change done, have a reviewer with fresh context check it: a subagent or a new session (a different model is better) that gets only the diff and the goal, never this conversation.
+- **Hard checks over rules:** anything that must never break (the bearer-token check, OAuth) needs an automated test that fails when it breaks, not just a line in this file. If you find such a rule with no test, say so.
+
+## Session handover
+- At the start of a session, read `PROGRESS.md` (if it exists) to see where things stand.
+- When a task finishes, or before moving to a fresh session, rewrite `PROGRESS.md` as current state only, 30 lines max: goal, done (with PR links), next step, anything broken or untested, files that matter now. Rewrite it; never append. Git history keeps the past. Create it on the first handover.
+- Lasting decisions go one line each in `SPEC.md` ("X because Y"), so the next session doesn't undo them.
+- This repo is public: no secrets, tokens or personal details in `PROGRESS.md`.
 
 ## Commands
 | Task | Command |
